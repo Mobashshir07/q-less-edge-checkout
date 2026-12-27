@@ -229,6 +229,69 @@ Observed successful response:
 
 This verified that the public store lookup endpoint returned the intended public fields without an admin key.
 
+## Phase 2 — Product catalogue and inventory API scaffold (committed; local verification pending)
+
+The following Phase 2 foundation has been added to the `q-less-2.0` branch. It is **not yet marked verified** because the migration, tests, and HTTP requests still need to be run on the local Mac.
+
+- `migrations/002_create_store_products.sql`: store-scoped products plus an inventory movement ledger.
+- `src/schemas/product.js`: Zod validation and normalization for product creation and stock adjustments.
+- `src/routes/products.js`: public store catalogue, admin-key-protected product creation, and transactional stock adjustments.
+- `src/app.js`: mounts the product routes under `/api/stores/:slug/products`.
+- `tests/product-schema.test.js`: six product and stock-adjustment schema tests.
+
+### Product API contract
+
+Create a product (temporary local admin key required):
+
+```bash
+curl -X POST http://localhost:4000/api/stores/green-basket/products \
+  -H "Content-Type: application/json" \
+  -H "x-admin-api-key: YOUR_LOCAL_ADMIN_API_KEY" \
+  -d '{"sku":"MILK-001","name":"Full Cream Milk","description":"1 litre pack","category":"Dairy","price":68,"stockQuantity":20}'
+```
+
+Read the public catalogue (no admin key):
+
+```bash
+curl http://localhost:4000/api/stores/green-basket/products
+```
+
+Adjust stock (temporary local admin key required; a negative change removes stock):
+
+```bash
+curl -X POST http://localhost:4000/api/stores/green-basket/products/PRODUCT_UUID/adjustments \
+  -H "Content-Type: application/json" \
+  -H "x-admin-api-key: YOUR_LOCAL_ADMIN_API_KEY" \
+  -d '{"quantityChange":-2,"reason":"Damaged items removed"}'
+```
+
+The product UUID must be copied from the product-creation response. Never put the real admin key into documentation or GitHub.
+
+### Apply and verify Phase 2 locally
+
+From `src/api/`, apply the new migration:
+
+```bash
+psql -U postgres -h localhost -d qless -f migrations/002_create_store_products.sql
+```
+
+Then run:
+
+```bash
+npm test
+```
+
+Expected schema test total is 10 tests (4 store tests + 6 product/adjustment tests). This expectation is not a claim that the tests have already passed on the local machine. Restart the API after the new code is pulled/available, then exercise the three HTTP requests above and record the observed responses.
+
+### Design notes
+
+- Product SKU uniqueness is scoped to a store, not globally.
+- The database stores store-specific prices and quantities in `store_products`.
+- `inventory_movements` records opening stock and subsequent adjustments.
+- Stock adjustments use a transaction and `SELECT ... FOR UPDATE` so simultaneous adjustments to the same product do not silently overwrite one another.
+- The public catalogue returns only products belonging to the requested active store and does not expose inventory movement history.
+- The shared admin key is still only a temporary development guard. It is not store-owner authentication; production owner accounts and per-store role authorization remain future work.
+
 ## Troubleshooting notes
 
 | Symptom | Cause / resolution |
