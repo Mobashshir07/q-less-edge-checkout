@@ -1,5 +1,6 @@
 const express = require("express");
 const storesRouter = require("./routes/stores");
+const productsRouter = require("./routes/products");
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/stores", storesRouter);
+app.use("/api/stores/:slug/products", productsRouter);
 
 app.use((error, _req, res, _next) => {
   console.error(error);
