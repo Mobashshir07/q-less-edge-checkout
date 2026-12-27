@@ -1,6 +1,6 @@
-# Q-LESS 2.0 API — Phase 1 foundation
+# Q-LESS 2.0 API — Store and inventory foundation
 
-This folder contains the first backend implementation milestone: store registration, public store lookup and the PostgreSQL tenant root.
+This API currently contains store registration/public lookup and the first store-scoped product catalogue and stock-management endpoints.
 
 ## Requirements
 
@@ -18,12 +18,11 @@ cp .env.example .env
 
 Edit `.env` and set a long random `ADMIN_API_KEY`. Create a PostgreSQL database named `qless` (or update `DATABASE_URL`).
 
-Run the migration:
+Apply migrations in numerical order:
 
 ```bash
-psql "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/qless" -f migrations/001_create_stores.sql
-
-Replace the username, password, host and database in that command with the values from your local PostgreSQL setup. The shell does not automatically load variables from the API `.env` file.
+psql -U postgres -h localhost -d qless -f migrations/001_create_stores.sql
+psql -U postgres -h localhost -d qless -f migrations/002_create_store_products.sql
 ```
 
 Start the API:
@@ -38,27 +37,50 @@ Check the service:
 curl http://localhost:4000/health
 ```
 
-## Create a store (admin operation)
+## Store endpoints
+
+Create a store (temporary local admin operation):
 
 ```bash
 curl -X POST http://localhost:4000/api/stores \
   -H "Content-Type: application/json" \
   -H "x-admin-api-key: YOUR_LOCAL_ADMIN_API_KEY" \
-  -d '{
-    "name": "Green Basket",
-    "slug": "green-basket"
-  }'
+  -d '{"name":"Green Basket","slug":"green-basket"}'
 ```
 
-The response includes a `storefrontPath`, for example `/s/green-basket`. The future customer PWA will use that path as the destination encoded in the store's printed QR code.
-
-## Resolve a store from its QR destination
+Resolve public store details:
 
 ```bash
 curl http://localhost:4000/api/stores/green-basket/public
 ```
 
-Only storefront-safe fields are returned. Internal IDs, administrative data and credentials are not exposed by this endpoint.
+## Product and inventory endpoints
+
+Create a product in a store (temporary local admin key required):
+
+```bash
+curl -X POST http://localhost:4000/api/stores/green-basket/products \
+  -H "Content-Type: application/json" \
+  -H "x-admin-api-key: YOUR_LOCAL_ADMIN_API_KEY" \
+  -d '{"sku":"MILK-001","name":"Full Cream Milk","description":"1 litre pack","category":"Dairy","price":68,"stockQuantity":20}'
+```
+
+Read the store's public catalogue (no admin key):
+
+```bash
+curl http://localhost:4000/api/stores/green-basket/products
+```
+
+Adjust stock for a product (use the product UUID returned by product creation):
+
+```bash
+curl -X POST http://localhost:4000/api/stores/green-basket/products/PRODUCT_UUID/adjustments \
+  -H "Content-Type: application/json" \
+  -H "x-admin-api-key: YOUR_LOCAL_ADMIN_API_KEY" \
+  -d '{"quantityChange":-2,"reason":"Damaged items removed"}'
+```
+
+Positive `quantityChange` adds stock; negative values remove stock. The API rejects an adjustment that would make stock negative. Each successful adjustment is recorded in `inventory_movements`.
 
 ## Tests
 
@@ -66,8 +88,8 @@ Only storefront-safe fields are returned. Internal IDs, administrative data and 
 npm test
 ```
 
-The current tests validate store input rules and normalization. Database integration tests will be added with the test database setup.
+The tests currently cover store and product input validation. Database/API integration tests still need to be added.
 
 ## Important security boundary
 
-The shared admin API key is a temporary bootstrap mechanism for local development, not production authentication. Before deployment, replace it with authenticated owner/admin accounts, role-based access control, rate limiting and audited tenant-scoped authorization. Do not expose this development endpoint publicly.
+The shared admin API key is a temporary bootstrap mechanism for local development, not production authentication. Before deployment, replace it with authenticated owner/admin accounts, role-based access control, per-store authorization, rate limiting and audit logging. Do not expose this development endpoint publicly.
