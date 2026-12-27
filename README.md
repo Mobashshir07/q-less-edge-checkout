@@ -63,6 +63,8 @@ See [Q-LESS 2.0 architecture](docs/q-less-2-architecture.md) for the proposed co
 
 See the [Q-LESS 2.0 development roadmap](docs/q-less-2-roadmap.md). Work is planned in phases, beginning with multi-store foundations and manual inventory management before adding POS integrations.
 
+The first backend scaffold is now under [`src/api/`](src/api/README.md). It includes a PostgreSQL stores migration, a Node.js/Express API, an admin-protected store-creation endpoint, a public store lookup endpoint, and input-schema tests. Follow the API README for local setup. The database migration and tests still need to be run in a local development environment.
+
 ## Security and correctness principles
 
 - Never trust a payment screenshot or client-side success message. Confirm payment on the server using the payment provider's verified response/webhook.
