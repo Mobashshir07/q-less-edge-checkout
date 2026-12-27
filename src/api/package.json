@@ -1,0 +1,24 @@
+{
+  "name": "q-less-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Q-LESS 2.0 multi-store retail API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "dotenv": "16.6.1",
+    "express": "5.1.0",
+    "pg": "8.16.3",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "supertest": "7.1.4"
+  }
+}
