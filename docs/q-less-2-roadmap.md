@@ -18,6 +18,8 @@
 **Exit criteria:** two test stores can be created and neither can access the other's catalogue or orders.
 
 ## Phase 2 — Manual inventory dashboard
+
+**Progress note (2026-12-27):** The first backend API scaffold for store-scoped products, public catalogue reads, and transactional stock adjustments has been committed. It remains unverified until the developer applies migration `002_create_store_products.sql`, runs the test suite, and exercises the endpoints locally. Dashboard UI and category management are not implemented yet.
 - [ ] Add product and category management.
 - [ ] Add store-specific SKU, price, stock quantity and availability.
 - [ ] Add stock adjustment workflows and inventory movement history.
