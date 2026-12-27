@@ -335,3 +335,37 @@ Planned work includes store-scoped products, inventory quantities and movements,
 
 ---
 Last updated: 2026-12-27
+
+
+## Phase 3 — Frontend Storefront and Cart Persistence
+
+### 1. Customer storefront
+- Implemented the React + Vite customer storefront.
+- Connected the storefront to the Node.js backend API.
+- Loaded store information and product catalogue from the backend.
+- Added product search, category filtering, stock availability, and cart controls.
+- Implemented cart quantity updates and subtotal calculation.
+
+### 2. Cart persistence
+- Added browser `localStorage` persistence for the shopping cart.
+- Initialized React cart state from previously saved browser data.
+- Added a React `useEffect` hook to save cart changes automatically.
+- Used `JSON.stringify()` and `JSON.parse()` to serialize and restore cart data.
+- Added error handling for invalid saved cart data.
+
+### 3. Verification
+- **Verified:** Products can be added to the cart.
+- **Verified:** Cart quantities can be increased and decreased.
+- **Verified:** Cart subtotal updates with cart changes.
+- **Verified:** Cart contents remain available after refreshing the storefront.
+
+### 4. Current limitations
+- Cart data is stored locally in the current browser.
+- Cart synchronization across devices is not implemented.
+- Server-side cart storage and order creation are pending.
+- Payment integration and exit credential generation are pending.
+
+### 5. Current status
+- Frontend storefront: Implemented and locally tested.
+- Cart persistence: Implemented and refresh-tested.
+- Checkout: Not yet implemented.

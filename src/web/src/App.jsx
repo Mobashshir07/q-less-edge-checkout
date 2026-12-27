@@ -13,11 +13,20 @@ function formatPrice(value, currency = "INR") {
 export default function App() {
   const [store, setStore] = useState(null);
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState({});
+  const [cart, setCart] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem("qless-cart") || "{}");
+  } catch {
+    return {};
+  }
+});
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  useEffect(() => {
+  localStorage.setItem("qless-cart", JSON.stringify(cart));
+}, [cart]);
 
   useEffect(() => {
     let cancelled = false;
