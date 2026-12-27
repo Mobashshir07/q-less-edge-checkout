@@ -21,7 +21,9 @@ Edit `.env` and set a long random `ADMIN_API_KEY`. Create a PostgreSQL database 
 Run the migration:
 
 ```bash
-psql "$DATABASE_URL" -f migrations/001_create_stores.sql
+psql "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/qless" -f migrations/001_create_stores.sql
+
+Replace the username, password, host and database in that command with the values from your local PostgreSQL setup. The shell does not automatically load variables from the API `.env` file.
 ```
 
 Start the API:
