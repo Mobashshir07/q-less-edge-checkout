@@ -72,7 +72,10 @@ Back at the normal zsh prompt, from `src/api/`:
 
 ```bash
 psql -U postgres -h localhost -d qless -f migrations/001_create_stores.sql
+psql -U postgres -h localhost -d qless -f migrations/002_create_store_products.sql
 ```
+
+The first migration creates the store table. The second creates store-specific products and the inventory movement ledger. Apply each migration only once to this database.
 
 ## 7. Run tests
 
@@ -104,6 +107,10 @@ curl http://localhost:4000/api/stores/green-basket/public
 ```
 
 The expected response includes the Green Basket name, slug, timezone, and currency.
+
+## Create and inspect a product
+
+With the API running, use the product creation and public catalogue examples in [the API README](../src/api/README.md). The product-creation request requires the temporary local admin key; reading the public catalogue does not.
 
 ## Terminal workflow
 
