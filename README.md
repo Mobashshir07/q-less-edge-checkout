@@ -1,101 +1,90 @@
-# Q-LESS — Edge-Powered Smart Retail Checkout
+# Q-LESS 2.0 — QR-Based Smart Retail Checkout
 
-> **Repository status: documentation-first scaffold.** This repository currently documents the architecture and reported evaluation of the Q-LESS prototype. The original C++, Node.js, browser/PWA, and Raspberry Pi implementation source files have not yet been added. The folders under `src/` are placeholders, not working software.
+> **Project direction:** Q-LESS is being evolved from its earlier barcode-scanning checkout concept into a multi-store, QR-enabled, queue-free in-store shopping and checkout system.
+>
+> **Implementation status:** The Q-LESS 2.0 architecture and roadmap are currently being documented. Features described as planned below must not be interpreted as implemented or production-ready.
 
-Q-LESS is a low-cost, three-tier checkout prototype described in the research manuscript *Experimental Prototype and Latency Analysis of Q-LESS: An Edge-Powered Checkout System with Offline In-N-Out Pass Authentication*.
+## Project vision
 
-The design moves barcode decoding to a shopper's phone, synchronizes carts through a local edge server, and validates a signed exit pass at an offline Raspberry Pi gate.
+Q-LESS aims to let a customer enter a physical retail store, scan one store-specific QR code, browse that store's digital product catalogue, add products to a cart, pay digitally, and present a cryptographically authenticated receipt to the exit guard.
 
-## Architecture at a glance
+The goal is to reduce conventional billing queues while retaining an appropriate store-exit verification process.
 
-```mermaid
-flowchart LR
-    A[Shopper phone<br/>PWA + IndexedDB] -->|WebSocket cart events| B[In-store edge server<br/>Node.js + Redis]
-    A -->|Camera frames| C[C++ barcode decoder<br/>compiled to WebAssembly]
-    C --> A
-    B -->|Signed time-limited pass| A
-    A -->|QR exit pass| D[Raspberry Pi 4 gate<br/>offline HMAC verification]
-    D -->|GPIO 18 relay| E[12V solenoid lock]
-```
+Q-LESS is **not a home-delivery marketplace**. The customer shops inside the physical store and carries the purchased products out.
 
-See [`docs/architecture.md`](docs/architecture.md) for the tier responsibilities and data flow. See [`docs/protocol-design.md`](docs/protocol-design.md) for the pass fields and security details described by the paper, plus design decisions that still need to be specified before implementation.
+## Customer journey
 
-## Three system tiers
+1. **Scan the store QR:** A unique QR identifies the retail store and opens its digital storefront.
+2. **Browse the catalogue:** The customer views product categories, descriptions, prices and stock availability.
+3. **Build a cart:** The customer selects products and quantities.
+4. **Confirm stock and pay:** The backend validates availability, manages stock reservation, and verifies payment through the configured payment provider.
+5. **Receive an exit receipt:** After confirmed payment, the system issues a time-limited, tamper-evident exit credential linked to the order.
+6. **Verify at the exit:** A staff member scans the credential. The verification service checks authenticity, order/payment state, expiry and whether the credential has already been used.
 
-| Tier | Responsibilities described in the paper | Technologies |
-|---|---|---|
-| Client | QR-launched Progressive Web App, camera-based barcode scanning, local cart cache, live cart updates, exit-pass QR display | PWA, JavaScript, IndexedDB, C++ compiled to WebAssembly with 128-bit SIMD |
-| In-store edge | WebSocket gateway, Redis cart state, payment webhook verification, HMAC-SHA256 exit-pass minting | Node.js, WebSockets, Redis |
-| Offline exit gate | QR pass reading, local HMAC verification, 60-second timestamp window, UUID replay guard, gate actuation | Raspberry Pi 4, Linux, camera, HMAC-SHA256, GPIO 18, 12V solenoid |
+## Core capabilities planned
 
-## Reported results in the supplied manuscript
+- **Multi-store storefronts:** Each participating retailer has a store-specific QR and catalogue.
+- **Manual inventory management:** Store owners can manage products, prices and stock through a dashboard.
+- **POS-based inventory synchronization:** Supported Point-of-Sale systems can synchronize catalogue, price and stock data.
+- **Customer shopping PWA:** Store discovery through QR, product browsing, search, cart and checkout.
+- **Order and payment workflow:** Server-side payment confirmation, order lifecycle management and stock updates.
+- **Cryptographic exit receipts:** Order-bound credentials with expiry and replay protection.
+- **Staff and edge verification:** A guard-facing verification interface, with Raspberry Pi edge verification as a planned component.
 
-The values below are **reported by the research manuscript**. They have not yet been independently reproduced from scripts, raw logs, or executable source code in this repository.
+## Inventory management approach
 
-| Measurement | Reported result |
-|---|---:|
-| Mean barcode decode latency (WebAssembly) | 62.4 ms |
-| Mean JavaScript comparison latency | 342.1 ms |
-| WebAssembly viewfinder rate | 29.6 FPS |
-| WebAssembly first-pass scan success | 98.7% |
-| Mean cart-sync latency (WebSockets) | 11.6 ms |
-| WebSocket test load | 1,500 concurrent connections |
-| Offline gate HMAC verification latency | 37.8 ms |
-| End-to-end checkout/exit delay in reported trials | 14.2 s vs. 262.0 s staffed checkout |
-| Reported trial count and store area | 850 trials; 250 m² |
-| Reported total hardware cost | Under US$600 |
+Q-LESS is designed to support both manual and POS-based inventory management.
 
-Full tables and context are in [`docs/benchmarks.md`](docs/benchmarks.md).
+The initial implementation should use the store-owner dashboard. POS connectors can be added incrementally after the end-to-end customer checkout flow is working.
 
-## Repository layout
+Each store's inventory must remain isolated. The system must also define which source is authoritative for each field (for example, POS-managed stock quantity versus dashboard-managed product descriptions) to prevent conflicting updates.
 
-```text
-q-less-edge-checkout/
-├── README.md
-├── docs/
-│   ├── architecture.md
-│   ├── benchmarks.md
-│   ├── implementation-plan.md
-│   └── protocol-design.md
-├── src/
-│   ├── client-wasm/
-│   ├── edge-server/
-│   └── gate-controller/
-└── tests/
-```
+## Proposed technology direction
 
-Each `src/` folder contains a README explaining what belongs there and what has not been implemented in this public scaffold yet.
+These are candidate technologies for the next implementation; the final choices may change as the system is built and tested.
 
-## Current status and next milestones
+| Layer | Proposed technology |
+|---|---|
+| Customer storefront and owner dashboard | React + Vite PWA |
+| Backend APIs | Node.js + Express |
+| Primary database | PostgreSQL |
+| Real-time updates | WebSockets |
+| Caching / short-lived state | Redis |
+| Payment | UPI-capable payment gateway integration |
+| Exit credential | HMAC-SHA256 or an appropriately managed digital-signature scheme |
+| Edge verifier | Raspberry Pi running a local verification service |
+| POS connectivity | Provider APIs, webhooks or supported connector interfaces |
 
-- [x] Document the architecture from the supplied research manuscript.
-- [x] Record the manuscript's reported benchmark values and testbed.
-- [x] Identify security and interoperability details that need implementation decisions.
-- [ ] Add the original C++ barcode-decoder source and its build instructions.
-- [ ] Add the PWA client and WebAssembly integration.
-- [ ] Add the Node.js WebSocket/Redis edge server.
-- [ ] Add the Raspberry Pi gate controller and GPIO integration.
-- [ ] Add automated tests, benchmark scripts, and raw result files where disclosure is permitted.
-- [ ] Reproduce the manuscript's key measurements on documented hardware.
+## Architecture
 
-## Build and run
+See [Q-LESS 2.0 architecture](docs/q-less-2-architecture.md) for the proposed components, responsibilities, inventory sources and checkout flow.
 
-There is no runnable application in this repository yet. Build/run instructions will be added alongside each component after its actual source code is added and tested.
+## Development roadmap
 
-## Security notes
+See the [Q-LESS 2.0 development roadmap](docs/q-less-2-roadmap.md). Work is planned in phases, beginning with multi-store foundations and manual inventory management before adding POS integrations.
 
-- Never commit real HMAC keys, `.env` files, payment credentials, production QR passes, customer information, or raw transaction data.
-- Use a local development-only secret loaded from an environment variable or an ignored key file when implementation begins.
-- Do not describe the offline gate as production-ready until replay protection, clock handling, key provisioning/rotation, tamper resistance, fail-safe gate behavior, and payment-state consistency have been tested and documented.
+## Security and correctness principles
 
-## Research source and attribution
+- Never trust a payment screenshot or client-side success message. Confirm payment on the server using the payment provider's verified response/webhook.
+- Bind each exit credential to a specific store, order and payment state.
+- Enforce expiry and one-time use with durable replay-prevention records.
+- Keep store data and store-specific secrets isolated.
+- Do not expose payment credentials, HMAC keys, signing keys, customer data or production receipts in the repository.
+- A valid cryptographic receipt proves the authenticity and integrity of the credential; it does **not** prove that the physical products match the paid order. The initial workflow therefore retains staff-assisted physical verification.
+- Offline verification must define key provisioning/rotation, clock tolerance, durable replay handling, revocation and fail-safe behavior before it is described as production-ready.
 
-This documentation is based on the research manuscript supplied for this project:
+## Project history
 
-*Experimental Prototype and Latency Analysis of Q-LESS: An Edge-Powered Checkout System with Offline In-N-Out Pass Authentication.* The manuscript lists the authors as Mobasshir Shaikh, Asmit Sajwan, Sahil Khan, Prakhar Attri, and Vishvendra Chaudhary.
+The repository's earlier documentation describes the original Q-LESS barcode-scanning and offline exit-pass concept. That material is retained in the original `main` branch as historical project documentation. The Q-LESS 2.0 direction is being developed separately on the `q-less-2.0` branch.
 
-The manuscript supplied here does not show a DOI, final proceedings citation, or public publication URL. Add those details only after verifying the official publication record. Please also confirm the spelling of each author's name against the final accepted/published version before making a public release.
+The earlier accepted research manuscript should remain unchanged unless the conference/publisher formally approves a revised scope or a new submission.
+
+## Current implementation status
+
+At this stage, Q-LESS 2.0 is an architecture and development plan. Do not claim that the storefront, inventory synchronization, payment integration, cryptographic receipt service or edge gate is implemented until the corresponding code and tests exist.
+
+As implementation progresses, this README should be updated with verified setup instructions, screenshots, test evidence and a clear list of completed features.
 
 ## License
 
-No license has been added yet. Confirm ownership and permission with all project contributors and your institution before selecting an open-source license.
+No license is selected here. Confirm ownership and permission with all project contributors and the institution before adding an open-source license.
