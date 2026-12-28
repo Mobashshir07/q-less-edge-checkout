@@ -1,8 +1,8 @@
-# Q-LESS 2.0 — QR-Based Smart Retail Checkout
+# Q-LESS — QR-Based Smart Retail Checkout
 
-> **Project direction:** Q-LESS is being evolved from its earlier barcode-scanning checkout concept into a multi-store, QR-enabled, queue-free in-store shopping and checkout system.
+> **Project direction:** Q-LESS is evolving from its earlier barcode-scanning checkout concept into a multi-store, QR-enabled, queue-free in-store shopping and checkout system.
 >
-> **Implementation status:** The Q-LESS 2.0 architecture and roadmap are currently being documented. Features described as planned below must not be interpreted as implemented or production-ready.
+> **Implementation status:** The current development branch contains a working local storefront and initial backend/inventory APIs. Checkout, payment, and exit verification remain future implementation milestones; planned features must not be interpreted as production-ready.
 
 ## Project vision
 
@@ -57,13 +57,13 @@ These are candidate technologies for the next implementation; the final choices 
 
 ## Architecture
 
-See [Q-LESS 2.0 architecture](docs/q-less-2-architecture.md) for the proposed components, responsibilities, inventory sources and checkout flow.
+See [Q-LESS architecture](docs/q-less-2-architecture.md) for the proposed components, responsibilities, inventory sources and checkout flow.
 
 ## Development roadmap
 
-See the [Q-LESS 2.0 development roadmap](docs/q-less-2-roadmap.md). Work is planned in phases, beginning with multi-store foundations and manual inventory management before adding POS integrations.
+See the [Q-LESS development roadmap](docs/q-less-2-roadmap.md). Work is planned in phases, beginning with multi-store foundations and manual inventory management before adding POS integrations.
 
-The first backend scaffold is now under [`src/api/`](src/api/README.md). It includes a PostgreSQL stores migration, a Node.js/Express API, an admin-protected store-creation endpoint, a public store lookup endpoint, and input-schema tests. Follow the API README for local setup. The database migration and tests still need to be run in a local development environment.
+The first backend scaffold is under [`src/api/`](src/api/README.md). It includes PostgreSQL migrations, a Node.js/Express API, store and product endpoints, inventory adjustment handling, and input-schema tests. Follow the API README for local setup.
 
 ## Security and correctness principles
 
@@ -77,15 +77,15 @@ The first backend scaffold is now under [`src/api/`](src/api/README.md). It incl
 
 ## Project history
 
-The repository's earlier documentation describes the original Q-LESS barcode-scanning and offline exit-pass concept. That material is retained in the original `main` branch as historical project documentation. The Q-LESS 2.0 direction is being developed separately on the `q-less-2.0` branch.
+The repository's earlier documentation describes the original Q-LESS barcode-scanning and offline exit-pass concept. That material is retained in the original `main` branch as historical project documentation. The current development iteration is maintained separately on the `q-less-2.0` branch.
 
 The earlier accepted research manuscript should remain unchanged unless the conference/publisher formally approves a revised scope or a new submission.
 
 ## Current implementation status
 
-At this stage, Q-LESS 2.0 is an architecture and development plan. Do not claim that the storefront, inventory synchronization, payment integration, cryptographic receipt service or edge gate is implemented until the corresponding code and tests exist.
+The current branch contains a locally tested React storefront connected to the Node.js backend and PostgreSQL, product catalogue and inventory APIs, and browser-based cart persistence. Server-side order creation, payment integration, cryptographic exit receipts and edge verification are not yet implemented.
 
-As implementation progresses, this README should be updated with verified setup instructions, screenshots, test evidence and a clear list of completed features.
+Do not describe the system as production-ready until the remaining workflows, security controls and deployment have been implemented and tested.
 
 ## License
 
